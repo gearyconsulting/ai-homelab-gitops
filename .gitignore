@@ -1,0 +1,8 @@
+secrets.yaml
+talosconfig
+*kubeconfig*
+*.tfstate*
+.terraform/
+.env*
+*.pem
+*.key
