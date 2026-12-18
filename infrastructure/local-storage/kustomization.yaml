@@ -42,6 +42,32 @@ patches:
               {
                 "node": "DEFAULT_PATH_FOR_NON_LISTED_NODES",
                 "paths": ["/var/mnt/local-path-provisioner"]
+              },
+              {
+                "node": "matt-mint",
+                "paths": ["/home/matt/local-ai/k8s/local-path-provisioner"]
               }
             ]
           }
+        helperPod.yaml: |-
+          apiVersion: v1
+          kind: Pod
+          metadata:
+            name: helper-pod
+          spec:
+            priorityClassName: system-node-critical
+            tolerations:
+              - key: node.kubernetes.io/disk-pressure
+                operator: Exists
+                effect: NoSchedule
+              - key: dedicated
+                operator: Equal
+                value: gpu
+                effect: NoSchedule
+              - key: nvidia.com/gpu
+                operator: Exists
+                effect: NoSchedule
+            containers:
+              - name: helper-pod
+                image: busybox:1.37
+                imagePullPolicy: IfNotPresent

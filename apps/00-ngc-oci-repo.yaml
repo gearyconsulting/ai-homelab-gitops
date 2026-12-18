@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ngc-oci-helm-repo
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  labels:
+    argocd.argoproj.io/secret-type: repository
+type: Opaque
+stringData:
+  name: nvidia-ngc-oci
+  type: helm
+  url: nvcr.io/nvidia/cloud-native-charts
+  enableOCI: "true"
