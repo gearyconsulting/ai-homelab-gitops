@@ -19,10 +19,10 @@ spec:
         clusterRoleBinding:
           create: false
         service:
-  type: LoadBalancer
-  port: 80
-  annotations:
-    lbipam.cilium.io/ips: "192.168.68.22"
+          type: LoadBalancer
+          port: 80
+          annotations:
+            lbipam.cilium.io/ips: "192.168.68.22"
   destination:
     server: https://kubernetes.default.svc
     namespace: headlamp
