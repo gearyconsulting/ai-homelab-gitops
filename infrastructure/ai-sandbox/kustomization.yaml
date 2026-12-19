@@ -4,3 +4,5 @@ resources:
   - namespace.yaml
   - quotas.yaml
   - admission-policy.yaml
+  - network-policy.yaml
+  - submitter-rbac.yaml

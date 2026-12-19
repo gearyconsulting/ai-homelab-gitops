@@ -1,0 +1,59 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ai-sandbox-default-deny
+  namespace: ai-sandbox
+spec:
+  description: "Default-deny all ingress and egress in ai-sandbox with private/LAN/CGNAT egressDeny guard."
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}
+  egressDeny:
+    - toCIDR:
+        - 192.168.0.0/16
+        - 172.16.0.0/12
+        - 169.254.0.0/16
+        - 100.64.0.0/10
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ai-sandbox-allowlisted-fqdn-egress
+  namespace: ai-sandbox
+spec:
+  description: "Opt-in L7 DNS-proxied HTTPS egress strictly to allow-listed FQDNs on TCP 443."
+  endpointSelector:
+    matchLabels:
+      sandbox.homelab.io/egress-profile: allowlisted-https
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": kube-system
+            "k8s:k8s-app": kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+          rules:
+            dns:
+              - matchName: "api.github.com"
+              - matchName: "pypi.org"
+              - matchName: "files.pythonhosted.org"
+              - matchPattern: "*.*.ai-sandbox.svc.cluster.local"
+              - matchPattern: "*.*.*.ai-sandbox.svc.cluster.local"
+              - matchPattern: "*.*.svc.cluster.local"
+              - matchPattern: "*.*.*.svc.cluster.local"
+              - matchPattern: "*.*.cluster.local"
+              - matchPattern: "*.*.*.cluster.local"
+    - toFQDNs:
+        - matchName: "api.github.com"
+        - matchName: "pypi.org"
+        - matchName: "files.pythonhosted.org"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
