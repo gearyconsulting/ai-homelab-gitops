@@ -1,0 +1,55 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: homelab-security-gpu-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: '1'
+data:
+  homelab-security-gpu.json: "{\n  \"title\": \"Homelab AI Security, GitOps & RTX\
+    \ 4090 Telemetry\",\n  \"uid\": \"homelab-sec-gpu-v1\",\n  \"timezone\": \"browser\"\
+    ,\n  \"schemaVersion\": 39,\n  \"version\": 1,\n  \"refresh\": \"15s\",\n  \"\
+    tags\": [\n    \"homelab\",\n    \"kyverno\",\n    \"gvisor\",\n    \"rtx4090\"\
+    ,\n    \"talos\"\n  ],\n  \"panels\": [\n    {\n      \"id\": 1,\n      \"type\"\
+    : \"timeseries\",\n      \"title\": \"Talos & Worker Node CPU Busy (%)\",\n  \
+    \    \"gridPos\": {\n        \"h\": 8,\n        \"w\": 12,\n        \"x\": 0,\n\
+    \        \"y\": 0\n      },\n      \"targets\": [\n        {\n          \"expr\"\
+    : \"100 - (avg by (instance) (rate(node_cpu_seconds_total{mode=\\\"idle\\\"}[2m]))\
+    \ * 100)\",\n          \"legendFormat\": \"{{instance}}\",\n          \"refId\"\
+    : \"A\"\n        }\n      ]\n    },\n    {\n      \"id\": 2,\n      \"type\":\
+    \ \"timeseries\",\n      \"title\": \"Node Memory Used (GiB)\",\n      \"gridPos\"\
+    : {\n        \"h\": 8,\n        \"w\": 12,\n        \"x\": 12,\n        \"y\"\
+    : 0\n      },\n      \"targets\": [\n        {\n          \"expr\": \"(node_memory_MemTotal_bytes\
+    \ - node_memory_MemAvailable_bytes) / 1073741824\",\n          \"legendFormat\"\
+    : \"{{instance}}\",\n          \"refId\": \"A\"\n        }\n      ]\n    },\n\
+    \    {\n      \"id\": 3,\n      \"type\": \"timeseries\",\n      \"title\": \"\
+    Kyverno Admission Requests & Supply-Chain Policy Results\",\n      \"gridPos\"\
+    : {\n        \"h\": 8,\n        \"w\": 12,\n        \"x\": 0,\n        \"y\":\
+    \ 8\n      },\n      \"targets\": [\n        {\n          \"expr\": \"sum by (resource_kind,\
+    \ resource_request_operation) (rate(kyverno_admission_requests_total[5m]))\",\n\
+    \          \"legendFormat\": \"{{resource_kind}} ({{resource_request_operation}})\"\
+    ,\n          \"refId\": \"A\"\n        },\n        {\n          \"expr\": \"sum\
+    \ by (policy_name, rule_result) (kyverno_policy_results_total)\",\n          \"\
+    legendFormat\": \"{{policy_name}} -> {{rule_result}}\",\n          \"refId\":\
+    \ \"B\"\n        }\n      ]\n    },\n    {\n      \"id\": 4,\n      \"type\":\
+    \ \"stat\",\n      \"title\": \"ai-sandbox Quota & Active gVisor Pods\",\n   \
+    \   \"gridPos\": {\n        \"h\": 8,\n        \"w\": 12,\n        \"x\": 12,\n\
+    \        \"y\": 8\n      },\n      \"targets\": [\n        {\n          \"expr\"\
+    : \"kube_resourcequota{namespace=\\\"ai-sandbox\\\", resource=\\\"pods\\\"}\"\
+    ,\n          \"legendFormat\": \"{{type}}\",\n          \"refId\": \"A\"\n   \
+    \     }\n      ]\n    },\n    {\n      \"id\": 5,\n      \"type\": \"timeseries\"\
+    ,\n      \"title\": \"NVIDIA RTX 4090 GPU Utilization & Temperature (Matt-Mint\
+    \ K8s Mode)\",\n      \"gridPos\": {\n        \"h\": 8,\n        \"w\": 12,\n\
+    \        \"x\": 0,\n        \"y\": 16\n      },\n      \"targets\": [\n      \
+    \  {\n          \"expr\": \"DCGM_FI_DEV_GPU_UTIL\",\n          \"legendFormat\"\
+    : \"{{Hostname}} GPU %\",\n          \"refId\": \"A\"\n        },\n        {\n\
+    \          \"expr\": \"DCGM_FI_DEV_GPU_TEMP\",\n          \"legendFormat\": \"\
+    {{Hostname}} Temp C\",\n          \"refId\": \"B\"\n        }\n      ]\n    },\n\
+    \    {\n      \"id\": 6,\n      \"type\": \"timeseries\",\n      \"title\": \"\
+    NVIDIA RTX 4090 VRAM Used (MiB) & Power Draw (W)\",\n      \"gridPos\": {\n  \
+    \      \"h\": 8,\n        \"w\": 12,\n        \"x\": 12,\n        \"y\": 16\n\
+    \      },\n      \"targets\": [\n        {\n          \"expr\": \"DCGM_FI_DEV_FB_USED\"\
+    ,\n          \"legendFormat\": \"{{Hostname}} VRAM MiB\",\n          \"refId\"\
+    : \"A\"\n        },\n        {\n          \"expr\": \"DCGM_FI_DEV_POWER_USAGE\"\
+    ,\n          \"legendFormat\": \"{{Hostname}} Power W\",\n          \"refId\"\
+    : \"B\"\n        }\n      ]\n    }\n  ]\n}"

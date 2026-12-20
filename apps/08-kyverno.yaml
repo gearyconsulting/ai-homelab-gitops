@@ -34,6 +34,7 @@ spec:
                     - gpu-operator
                     - local-path-storage
                     - headlamp
+                    - monitoring
         admissionController:
           replicas: 1
         backgroundController:
