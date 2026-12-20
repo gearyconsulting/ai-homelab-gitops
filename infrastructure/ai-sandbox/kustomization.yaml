@@ -6,3 +6,4 @@ resources:
   - admission-policy.yaml
   - network-policy.yaml
   - submitter-rbac.yaml
+  - image-supply-chain-policy.yaml

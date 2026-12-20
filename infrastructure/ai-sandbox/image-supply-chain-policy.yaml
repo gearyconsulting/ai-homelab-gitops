@@ -1,0 +1,60 @@
+apiVersion: policies.kyverno.io/v1
+kind: NamespacedImageValidatingPolicy
+metadata:
+  name: require-signed-sandbox-images
+  namespace: ai-sandbox
+  annotations:
+    policies.kyverno.io/title: Require Signed Container Images in AI Sandbox
+    policies.kyverno.io/category: Software Supply Chain Security
+    policies.kyverno.io/subject: Pod
+spec:
+  webhookConfiguration:
+    timeoutSeconds: 25
+  validationActions:
+    - Deny
+  validationConfigurations:
+    mutateDigest: true
+    verifyDigest: true
+    required: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  matchImageReferences:
+    - glob: "*"
+  attestors:
+    - name: homelabKey
+      cosign:
+        key:
+          data: |
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEKsU/AxqxXhPyGQ9KLaYr+hg3XJLL
+            kMCLlh5CRixlKCYTUD2modEObUubAF33vN7LmqMnhOPKSSZu7dAIR7VHgA==
+            -----END PUBLIC KEY-----
+        ctlog:
+          url: https://rekor.sigstore.dev
+          insecureIgnoreTlog: true
+          insecureIgnoreSCT: true
+    - name: upstreamKeyless
+      cosign:
+        keyless:
+          identities:
+            - issuer: https://token.actions.githubusercontent.com
+              subject: https://github.com/chainguard-images/images/.github/workflows/release.yaml@refs/heads/main
+        ctlog:
+          url: https://rekor.sigstore.dev
+  variables:
+    - name: allImages
+      expression: >-
+        images.containers + images.?initContainers.orValue([]) + images.?ephemeralContainers.orValue([])
+  validations:
+    - expression: >-
+        variables.allImages.map(image,
+          image.startsWith('cgr.dev/chainguard/')
+            ? verifyImageSignatures(image, [attestors.upstreamKeyless])
+            : verifyImageSignatures(image, [attestors.homelabKey])
+        ).all(count, count > 0)
+      message: >-
+        Supply-chain gate denied Pod: every container, initContainer, and ephemeralContainer in ai-sandbox must carry a valid Cosign signature from the pinned homelab key or the pinned upstream OIDC release workflow.
